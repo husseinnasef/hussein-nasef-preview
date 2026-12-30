@@ -124,7 +124,7 @@ function boot() {
     if (sE) { cP = 0; cR = 0; }
     level *= Math.exp(-dt * 2.2); let a = level; a = Math.min(1.2, a);
     for (let i = 0; i < 8; i++) env[i] *= Math.exp(-dt * 3.2);
-    if (scrollY < innerHeight) letters.forEach((el, i) => { const base = calm ? 800 : 800 - 190 * (.5 + .5 * Math.sin(T * .8 - i * .7)); lt[i] += (base - lt[i]) * (1 - Math.exp(-dt * 3)); lw[i] += (lt[i] - lw[i]) * (1 - Math.exp(-dt * 16)); el.style.setProperty('--w', Math.round(lw[i])); el.style.setProperty('--wd', (92 + 8 * Math.sin(T * .5 + i * .5)).toFixed(1)); });
+    /* name weight is pinned in CSS: no per-frame axis animation, so it cannot race on first paint */
     const asp = W / H, port = asp < .86, small = W <= 860; const wx = x => (x / W * 2 - 1) * 2 * asp, wy = y => (1 - y / H * 2) * 2;
     const tp = ss(cP), big = (port ? Math.min(1, asp * 1.5) : 1) * (sE ? .74 : 1), hy = sE ? .32 : port ? .26 : 0;
     const rects = tp > .02 ? cardsEls.map(p => p.getBoundingClientRect()) : null;
