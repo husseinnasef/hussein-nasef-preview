@@ -29,9 +29,10 @@ main>section,footer{position:relative}
 
 /* name */
 .hero{height:100svh;min-height:560px;overflow:hidden}
-h1{position:absolute;inset:0;z-index:-1;font:800 var(--name,18.6vw)/1 var(--disp);letter-spacing:-.135em;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(66px,5.6vw,92px) 0 max(10px,.19em)}
+h1 .w:last-child{margin-bottom:.26em}
+h1{position:absolute;inset:0;z-index:-1;font:800 var(--name,18.6vw)/1 var(--disp);letter-spacing:-.135em;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(66px,5.6vw,92px) 0 0}
 h1 .w{display:flex;justify-content:space-between;padding:0 var(--pad);height:.86em;align-items:center}
-h1 .w i{font-style:normal;display:block;font-variation-settings:"wght" var(--w,800);width:1em;text-align:center;letter-spacing:0;margin:0 -.1em}
+h1 .w i{font-style:normal;display:block;font-variation-settings:"wght" var(--w,800);width:1em;text-align:center;letter-spacing:0;margin:0}
 h1 .w i:first-child{text-align:left}h1 .w i:last-child{text-align:right}
 .mid{position:absolute;left:var(--pad);right:var(--pad);top:50%;transform:translateY(-50%);display:flex;justify-content:space-between;align-items:center;gap:30px}
 .mid p{max-width:17em;font-size:clamp(16px,1.25vw,20px);line-height:1.4}
@@ -167,10 +168,11 @@ dialog .btn{background:#0b0c0d;color:#fff;border-color:#0b0c0d}
 
 @media (max-width:1024px){.hold-in{grid-template-columns:1fr}.hold form{max-width:640px}.rp{width:56%;margin-left:44%}}
 @media (max-width:860px){
-  .mid{top:auto;bottom:calc(16vw + 72px);transform:none;align-items:flex-end}
-  .hero nav{top:auto;bottom:calc(16vw + 24px)}
+  .mid{top:auto;bottom:calc(16vw + 40px);transform:none;align-items:flex-end}
+  .hero nav{top:76px;bottom:auto;left:var(--pad);gap:14px}
+  .hero nav a{font-size:14px}
   .mid p{font-size:16px}
-  h1{padding-top:70px}
+  h1{padding-top:126px}
   .pads{grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 1fr}
   .pad{border-top:1px solid rgba(255,255,255,.22)}.pad:nth-child(5){border-left:0}
   .play-top{grid-template-columns:1fr;padding-top:76px;gap:8px}

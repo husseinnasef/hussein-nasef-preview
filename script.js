@@ -12,18 +12,19 @@ const rng = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15,
 /* letters */
 $$('h1 .w').forEach(w => w.innerHTML = [...w.textContent].map(c => `<i>${c}</i>`).join(''));
 const letters = $$('h1 i'), lw = letters.map(() => 800), lt = letters.map(() => 800);
-/* the name, edge to edge: measure each line at 100px and set one size that fills the window */
+/* the name, edge to edge: each line is set to its own size so both fill the window
+   with the same letter gap, and neither runs past the edge */
 function fitName() {
   const h1 = $('#h1'), ws = $$('h1 .w'); if (!ws.length) return;
-  const was = ws.map(w => w.style.justifyContent);
-  ws.forEach(w => w.style.justifyContent = 'flex-start');
-  h1.style.setProperty('--name', '100px');
   const pad = parseFloat(getComputedStyle(ws[0]).paddingLeft) || 0, avail = innerWidth - pad * 2;
-  let span = 0;
-  ws.forEach(w => { const a = w.firstElementChild, b = w.lastElementChild; if (a && b) span = Math.max(span, b.offsetLeft + b.offsetWidth - a.offsetLeft); });
-  ws.forEach((w, i) => w.style.justifyContent = was[i]);
-  if (!span) return;
-  h1.style.setProperty('--name', Math.min(avail / span * 100 * .998, innerHeight * .34) + 'px');
+  ws.forEach(w => {
+    const was = w.style.justifyContent;
+    w.style.justifyContent = 'flex-start'; w.style.fontSize = '100px';
+    const a = w.firstElementChild, b = w.lastElementChild; if (!a || !b) return;
+    const span = b.offsetLeft + b.offsetWidth - a.offsetLeft;
+    w.style.justifyContent = was;
+    if (span) w.style.fontSize = Math.min(avail / span * 100 * .99, innerHeight * .34) + 'px';
+  });
 }
 fitName(); addEventListener('resize', fitName); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitName);
 
