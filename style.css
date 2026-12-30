@@ -20,7 +20,7 @@ h2,h3{font-family:var(--disp);font-weight:700;font-variation-settings:"wght" 700
 #metal{position:fixed;inset:0;width:100%;height:100%;height:100lvh;opacity:0;transition:opacity .6s;z-index:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .gl #metal{opacity:1}
 main,footer{position:relative;z-index:1}
-.dark{color:#fff}
+.dark{--ground:var(--ink);--fg:#fff;color:#fff}
 .dark ::selection{background:#fff;color:var(--ink)}
 
 /* name */
