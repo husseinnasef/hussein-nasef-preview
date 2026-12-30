@@ -1,101 +1,130 @@
 <!doctype html>
 <!--
   Hussein Nasef: writer, Alexandria
-  Built on the Screenery "musician" template (MIT, see LICENSE-Screenery.txt).
+  Built on the Screenery "musician" template (MIT, see LICENSE-Screenery.txt), then rebuilt:
+  pads and sound removed, eight cards in their place, work blocks, process, contact.
   1. One raymarched body of liquid metal (script.js) lives behind the page and changes state with each section.
-  2. Name, eight drops, four kinds of work, what I do, a start-date form, and the metal again at the end.
-  3. Monochrome throughout; letter weights, not colour, react to the sound.
+  2. Name edge to edge, eight cards, four work blocks, how it goes, say hello.
+  3. Red, black and white; letter weights react to the pointer and the scroll.
 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hussein Nasef: writer, Alexandria</title>
-<meta name="description" content="Hussein Nasef writes campaigns, ad copy, songs, slogans and film stories in Alexandria. Eight drops to play, four kinds of work, and a date to start on.">
-<meta name="theme-color" content="#d2d4d6">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23d2d4d6'/%3E%3CradialGradient id='a' cx='.36' cy='.3'%3E%3Cstop stop-color='%23fff'/%3E%3Cstop offset='.5' stop-color='%23888'/%3E%3Cstop offset='1' stop-color='%23090909'/%3E%3C/radialGradient%3E%3Ccircle cx='16' cy='16' r='11' fill='url(%23a)'/%3E%3C/svg%3E">
+<meta name="description" content="Hussein Nasef writes campaigns, ad copy, songs, slogans and film stories in Alexandria, in Arabic and English.">
+<meta name="theme-color" content="#f7f5f2">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230b0c0d'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23b3121f'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;700&family=Lexend+Peta:wght@100..900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=Instrument+Sans:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="style.css">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
-<a class="skip" href="#dates">Skip to what I do</a>
+<a class="skip" href="#cards">Skip to what I do</a>
 <canvas id="metal" aria-hidden="true"></canvas>
-<button type="button" class="sound" id="sound" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h4l5 4v-13l-5 4z"/><path class="on" d="M16.5 9a4 4 0 0 1 0 6"/><path class="off" d="m16.5 9.5 5 5m0-5-5 5"/></svg><span>Sound is off</span></button>
 <main>
   <section class="hero" id="top">
-    <h1 id="h1" aria-label="Hussein Nasef"><span class="w" aria-hidden="true">HUSSEIN</span><span class="w" aria-hidden="true">NASEF</span></h1>
+    <h1 id="h1" aria-label="Hussein Nasef"><span class="w" aria-hidden="true">HUSSEIN</span><span class="w red" aria-hidden="true">NASEF</span></h1>
     <img class="still" src="assets/orb.webp" width="1100" height="1100" alt="">
-    <nav aria-label="Page"><a href="#play">Play it</a><a href="#records">Work</a><a href="#dates">What I do</a><a href="#hold">Hold a date</a></nav>
+    <nav aria-label="Page"><a href="#work">Work</a><a href="#cards">What I do</a><a href="#how">How it goes</a><a href="#hello">Say hello</a></nav>
     <div class="mid">
       <p>Marketing and content writer in Alexandria. Campaigns, ad copy, songs, slogans and film stories, in Arabic and English.</p>
+      <p class="mark" aria-hidden="true">Est. Alexandria</p>
     </div>
   </section>
 
-  <section class="play" id="play" aria-labelledby="hp">
+  <div class="ticker" aria-hidden="true"><div class="ticker-in">
+    <span>campaigns</span><span>ad copy</span><span>content</span><span>songs</span><span>slogans</span><span>film stories</span><span>social</span><span>websites</span>
+    <span>campaigns</span><span>ad copy</span><span>content</span><span>songs</span><span>slogans</span><span>film stories</span><span>social</span><span>websites</span>
+  </div></div>
+
+  <section class="cards" id="cards" aria-labelledby="hc">
     <div class="pin">
-      <div class="play-top">
-        <h2 id="hp">Eight drops</h2>
-        <p>Eight drops of metal, eight notes. Press one, or the keys A to K. Turn the sound on first, or play it deaf.</p>
-        <div class="ctl">
-          <button type="button" class="btn" id="run" aria-pressed="false">Let it play itself</button>
-          <div class="rng"><label for="tempo">Pulse <output id="tempo-o">72</output></label><input id="tempo" type="range" min="48" max="112" value="72"></div>
-          <div class="rng"><label for="dens">Rain <output id="dens-o">5 in 16</output></label><input id="dens" type="range" min="2" max="11" value="5"></div>
-          <button type="button" class="btn ghost" id="again">Another pattern</button>
-        </div>
+      <div class="cards-top">
+        <h2 id="hc">What I do</h2>
+        <p>Eight things, and most jobs use three of them at once.</p>
       </div>
-      <div class="pads" id="pads" role="group" aria-label="Eight pads"></div>
-      <div class="steps" id="steps" aria-hidden="true"></div>
+      <div class="grid8" id="cards-grid">
+        <article class="card"><b>01</b><h3>Campaigns</h3><p>An idea that holds a whole campaign, then everything that hangs off it.</p></article>
+        <article class="card"><b>02</b><h3>Ad copy</h3><p>Headlines, taglines and scripts that fit the format they land in.</p></article>
+        <article class="card"><b>03</b><h3>Content</h3><p>Long-form writing, brand voice, the words a brand says every day.</p></article>
+        <article class="card"><b>04</b><h3>Songs</h3><p>Hooks, lyrics and jingles, written to a brief and to a melody.</p></article>
+        <article class="card"><b>05</b><h3>Slogans</h3><p>The short line a campaign is remembered by.</p></article>
+        <article class="card"><b>06</b><h3>Film stories</h3><p>Treatments and scripts for short film, ads and everything between.</p></article>
+        <article class="card"><b>07</b><h3>Social</h3><p>Grids, captions and the scripts behind short video.</p></article>
+        <article class="card"><b>08</b><h3>Websites</h3><p>Copy and the build: the site a brand is judged by.</p></article>
+      </div>
     </div>
   </section>
 
-  <section class="records" id="records" aria-label="Work">
-    <article class="rec" data-r="0"><div class="rp"><h2>Campaigns</h2><p class="meta">From the idea to the deck an agency can present</p><ol><li>The idea, and the line that carries it <span>concept</span></li><li>Film script, scene by scene <span>script</span></li><li>Audience and insights, sourced <span>research</span></li><li>The deck an agency presents <span>deck</span></li></ol><div class="buy"><button type="button" class="btn hear" data-r="0">Hear this shape</button></div></div></article>
-    <article class="rec alt" data-r="1"><div class="rp"><h2>Ad copy</h2><p class="meta">Headlines, taglines and scripts for social, print and radio</p><ol><li>One line that does the work <span>headline</span></li><li>The set, not just the one <span>variants</span></li><li>Arabic and English, one idea <span>both</span></li><li>Copy that fits the layout it lands in <span>fit</span></li></ol><div class="buy"><button type="button" class="btn hear" data-r="1">Hear this shape</button></div></div></article>
-    <article class="rec" data-r="2"><div class="rp"><h2>Songs and slogans</h2><p class="meta">Hooks, lyrics and the line people repeat</p><ol><li>A hook you can hum after once <span>hook</span></li><li>Lyrics written to a brief <span>lyrics</span></li><li>Campaign and brand lines <span>slogan</span></li><li>A jingle that survives a phone speaker <span>jingle</span></li></ol><div class="buy"><button type="button" class="btn hear" data-r="2">Hear this shape</button></div></div></article>
-    <article class="rec alt" data-r="3"><div class="rp"><h2>Film stories</h2><p class="meta">Treatments and scripts for short film and ads</p><ol><li>A story with an ending <span>story</span></li><li>Treatment, scene by scene <span>treatment</span></li><li>Dialogue that sounds spoken <span>dialogue</span></li><li>Ads that are films <span>film</span></li></ol><div class="buy"><button type="button" class="btn hear" data-r="3">Hear this shape</button></div></div></article>
+  <section class="work" id="work" aria-label="Work">
+    <article class="rec" data-r="0"><div class="rp">
+      <p class="kick"><b>01</b> Campaigns</p>
+      <h2>A campaign starts as one sentence</h2>
+      <p class="meta">I write that sentence, then everything that hangs off it: the film, the cutdowns, the posts, the line on the poster.</p>
+      <ol><li>Brand platform and the line that carries it <span>concept</span></li><li>Film script, scene by scene <span>script</span></li><li>Cutdowns and social versions <span>versions</span></li><li>The deck an agency can present <span>deck</span></li></ol>
+    </div></article>
+    <article class="rec alt" data-r="1"><div class="rp">
+      <p class="kick"><b>02</b> Ad copy</p>
+      <h2>One line that does the work</h2>
+      <p class="meta">And nine more, so the first one has somewhere to stand. Written to the format it lands in, not to a page.</p>
+      <ol><li>Headlines and taglines <span>headline</span></li><li>Social and radio scripts <span>script</span></li><li>Print and outdoor <span>print</span></li><li>Arabic and English, one idea <span>AR / EN</span></li></ol>
+    </div></article>
+    <article class="rec" data-r="2"><div class="rp">
+      <p class="kick"><b>03</b> Songs and slogans</p>
+      <h2>A hook you can hum after once</h2>
+      <p class="meta">Lyrics to a brief, a jingle that survives a phone speaker, and the line people repeat after the ad is gone.</p>
+      <ol><li>Lyrics written to a brief <span>lyrics</span></li><li>Jingles and hooks <span>jingle</span></li><li>Campaign and brand lines <span>slogan</span></li><li>Versions for radio and social <span>cuts</span></li></ol>
+    </div></article>
+    <article class="rec alt" data-r="3"><div class="rp">
+      <p class="kick"><b>04</b> Film stories</p>
+      <h2>A story with an ending</h2>
+      <p class="meta">Written to be shot: treatment first, then the script, then the scenes broken down for the day.</p>
+      <ol><li>Treatment, scene by scene <span>treatment</span></li><li>Dialogue that sounds spoken <span>dialogue</span></li><li>Short film and ads <span>film</span></li><li>Scene breakdown for the shoot <span>scenes</span></li></ol>
+    </div></article>
+    <article class="rec" data-r="4"><div class="rp">
+      <p class="kick"><b>05</b> Content</p>
+      <h2>The words a brand says every day</h2>
+      <p class="meta">Not the launch, the month after it: the voice, the articles, the captions, the email nobody dreads opening.</p>
+      <ol><li>Brand voice and tone, written down <span>voice</span></li><li>Long-form articles and guides <span>articles</span></li><li>Website and product copy <span>site</span></li><li>Social and email, month by month <span>social</span></li></ol>
+    </div></article>
+    <article class="rec alt" data-r="5"><div class="rp">
+      <p class="kick"><b>06</b> Websites</p>
+      <h2>The site a brand is judged by</h2>
+      <p class="meta">Copy first, then the build: the words decide the page, the page decides what a visitor does next.</p>
+      <ol><li>Copy and page structure <span>copy</span></li><li>Design and build <span>build</span></li><li>Launch, domain and search <span>launch</span></li><li>Changes after launch <span>after</span></li></ol>
+    </div></article>
   </section>
 
-  <section class="dates" id="dates" aria-labelledby="hd">
-    <h2 id="hd">What I do</h2>
-    <ul>
-      <li><b>01</b><span>Campaigns</span><span>An idea that holds a whole campaign, then everything that hangs off it</span><em>Concepts, insights, the film</em></li>
-      <li><b>02</b><span>Ad copy</span><span>Headlines, taglines and scripts that fit the format they land in</span><em>Arabic and English</em></li>
-      <li><b>03</b><span>Content</span><span>Long-form writing, brand voice and the words a brand says every day</span><em>Marketing and content</em></li>
-      <li><b>04</b><span>Songs</span><span>Hooks, lyrics and jingles, written to a brief and to a melody</span><em>Written to a brief</em></li>
-      <li><b>05</b><span>Slogans</span><span>The short line a campaign is remembered by</span><em>Brand and campaign lines</em></li>
-      <li><b>06</b><span>Film stories</span><span>Treatments and scripts for short film, ads and everything between</span><em>Treatment and script</em></li>
-      <li><b>07</b><span>Social</span><span>Grids, captions and the scripts behind short video</span><em>Instagram and Facebook</em></li>
-      <li><b>08</b><span>Websites</span><span>Copy and the build: the site a brand is judged by</span><em>Design and launch</em></li>
-    </ul>
+  <section class="how" id="how" aria-labelledby="hh">
+    <h2 id="hh">How it goes</h2>
+    <ol class="steps">
+      <li><b>01</b><h3>You send the brief</h3><p>The product, the audience, the deadline, and anything the brand already says.</p></li>
+      <li><b>02</b><h3>I come back with the idea</h3><p>One direction, written out, with the line that carries it.</p></li>
+      <li><b>03</b><h3>You get the first draft</h3><p>Everything written, in Arabic or English, ready to read aloud.</p></li>
+      <li><b>04</b><h3>We finish it</h3><p>Two rounds, then the final files in whatever shape the team needs.</p></li>
+    </ol>
   </section>
 
-  <section class="hold" id="hold" aria-labelledby="hh">
-    <div class="hold-in">
-      <div class="cal">
-        <h2 id="hh">Hold a date</h2>
-        <p class="why" id="why">Fridays and Saturdays stay closed, and nothing starts inside a week. Pick the night you want to start.</p>
-        <div class="calhead"><button type="button" id="prev" aria-label="Earlier month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><p id="month" aria-live="polite"></p><button type="button" id="next" aria-label="Later month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div>
-        <div class="dow" aria-hidden="true"><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span></div>
-        <div class="grid" id="grid" role="group" aria-label="Nights"></div>
-        <p class="err" id="night-err" hidden></p>
-      </div>
-      <form id="f" novalidate>
-        <div class="field"><span class="lab" id="cl">What is it</span><div class="list"><button type="button" id="kind" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="cl kind"><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><ul id="kindl" role="listbox" aria-labelledby="cl" tabindex="-1" hidden></ul></div></div>
-        <div class="field"><label for="brief">About it, in a line</label><input id="brief" placeholder="Launch in March, one film and three cutdowns" aria-describedby="brief-err"><p class="err" id="brief-err" hidden></p></div>
-        <div class="field"><label for="who">Your name</label><input id="who" autocomplete="name" aria-describedby="who-err"><p class="err" id="who-err" hidden></p></div>
-        <fieldset><legend>It needs</legend><label class="ck"><input type="checkbox" name="has" value="Arabic"><i aria-hidden="true"></i><span>Arabic copy</span></label><label class="ck"><input type="checkbox" name="has" value="English"><i aria-hidden="true"></i><span>English copy</span></label><label class="ck"><input type="checkbox" name="has" value="a song"><i aria-hidden="true"></i><span>A song in it</span></label></fieldset>
-        <p class="sum" id="sum" aria-live="polite"></p>
-        <button class="btn big" type="submit" id="go">Ask for this date</button>
-        <p class="note" id="note" role="status" hidden></p>
-      </form>
-      <div class="ok" id="ok" hidden tabindex="-1"><h3 id="ok-h"></h3><p id="ok-p"></p><a class="btn ghost dark" id="ok-a" href="https://wa.me/201270193544" target="_blank" rel="noopener">Open WhatsApp again</a></div>
-    </div>
+  <section class="hello" id="hello" aria-labelledby="hx">
+    <h2 id="hx">Have something to launch?</h2>
+    <p>Send the brief on WhatsApp. A paragraph is enough to start.</p>
+    <a class="btn big" href="https://wa.me/201270193544?text=Hello%20Hussein%2C%20here%20is%20the%20brief%3A" target="_blank" rel="noopener">WhatsApp me</a>
   </section>
 </main>
-<footer class="end" id="end"><div class="end-in"><p class="big">Words</p><div><p>Hussein Nasef, Alexandria. Arabic and English, on paper and on screens.</p><p><a href="https://wa.me/201270193544" target="_blank" rel="noopener">WhatsApp</a> <a href="#top">Back to the top</a></p></div></div></footer>
+<footer class="end" id="end"><div class="end-in">
+  <p class="sig">Hussein Nasef</p>
+  <div class="end-cols">
+    <p>Alexandria, Egypt. Arabic and English.</p>
+    <nav class="social" aria-label="Elsewhere">
+      <a href="https://wa.me/201270193544" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 3.5A11.8 11.8 0 0 0 12 0C5.4 0 .1 5.3.1 11.9c0 2.1.5 4.1 1.6 5.9L0 24l6.4-1.7a11.9 11.9 0 0 0 5.6 1.4h.1c6.6 0 11.9-5.3 11.9-11.9 0-3.2-1.2-6.2-3.5-8.3zM12 21.7c-1.8 0-3.5-.5-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4a9.7 9.7 0 0 1-1.5-5.2C2.2 6.4 6.6 2 12 2c2.6 0 5 1 6.9 2.9A9.7 9.7 0 0 1 21.8 12c0 5.4-4.4 9.7-9.8 9.7zm5.4-7.3c-.3-.1-1.7-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.7.9-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.4.1-.6l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5 0-.1-.7-1.6-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.7-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.2-.3-.3-.6-.4z"/></svg></a>
+      <a href="https://www.instagram.com/seentrx" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2c3.2 0 3.6 0 4.9.1 1.2.1 1.8.3 2.2.4.6.2 1 .5 1.4.9.4.4.7.8.9 1.4.2.4.4 1 .4 2.2.1 1.3.1 1.7.1 4.9s0 3.6-.1 4.9c-.1 1.2-.3 1.8-.4 2.2-.2.6-.5 1-.9 1.4-.4.4-.8.7-1.4.9-.4.2-1 .4-2.2.4-1.3.1-1.7.1-4.9.1s-3.6 0-4.9-.1c-1.2-.1-1.8-.3-2.2-.4-.6-.2-1-.5-1.4-.9-.4-.4-.7-.8-.9-1.4-.2-.4-.4-1-.4-2.2C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.9c.1-1.2.3-1.8.4-2.2.2-.6.5-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.2 1-.4 2.2-.4C8.4 2.2 8.8 2.2 12 2.2zm0 1.8c-3.1 0-3.5 0-4.8.1-1.1.1-1.5.2-1.8.3-.5.2-.8.4-1.1.7-.3.3-.5.6-.7 1.1-.1.3-.2.7-.3 1.8-.1 1.3-.1 1.7-.1 4.8s0 3.5.1 4.8c.1 1.1.2 1.5.3 1.8.2.5.4.8.7 1.1.3.3.6.5 1.1.7.3.1.7.2 1.8.3 1.3.1 1.7.1 4.8.1s3.5 0 4.8-.1c1.1-.1 1.5-.2 1.8-.3.5-.2.8-.4 1.1-.7.3-.3.5-.6.7-1.1.1-.3.2-.7.3-1.8.1-1.3.1-1.7.1-4.8s0-3.5-.1-4.8c-.1-1.1-.2-1.5-.3-1.8-.2-.5-.4-.8-.7-1.1-.3-.3-.6-.5-1.1-.7-.3-.1-.7-.2-1.8-.3-1.3-.1-1.7-.1-4.8-.1zm0 3.1a4.9 4.9 0 1 1 0 9.8 4.9 4.9 0 0 1 0-9.8zm0 8.1a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zm6.3-8.3a1.15 1.15 0 1 1-2.3 0 1.15 1.15 0 0 1 2.3 0z"/></svg></a>
+      <a href="https://www.facebook.com/seentrx" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 0-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.4h-1.2c-1.2 0-1.6.8-1.6 1.6V12h2.7l-.4 2.9h-2.3v7A10 10 0 0 0 22 12z"/></svg></a>
+    </nav>
+  </div>
+</div></footer>
 <script src="script.js"></script>
 </body>
 </html>
