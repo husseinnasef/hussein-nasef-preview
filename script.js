@@ -12,7 +12,7 @@ const rng = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15,
 
 /* letters */
 $$('h1 .w').forEach(w => w.innerHTML = [...w.textContent].map(c => `<i>${c}</i>`).join(''));
-const letters = $$('h1 i'), lw = letters.map(() => 800), lt = letters.map(() => 800);
+const letters = $$('h1 i'), lt = letters.map(() => 800); let lastW = 800;
 function fitName() {
   const ws = $$('h1 .w'); if (!ws.length) return;
   const pad = parseFloat(getComputedStyle(ws[0]).paddingLeft) || 0, avail = innerWidth - pad * 2;
@@ -27,34 +27,99 @@ function fitName() {
 }
 fitName(); addEventListener('resize', fitName); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitName);
 
-/* ---------- one note per tap ---------- */
-let ac, master, wet, on = false;
+/* ---------- the instrument: eight pads, a generator, the metal ---------- */
+let ac, master, wet, an, buf, on = false;
+const soundBtn = $('#sound'), soundTxt = soundBtn && soundBtn.querySelector('span');
 const scale = [146.83, 155.56, 196, 220, 233.08, 293.66, 311.13, 392]; /* the In scale */
+const names = ['D', 'Eb', 'G', 'A', 'Bb', 'D', 'Eb', 'G'], keysK = 'ASDFGHJK';
+const timbreNames = ['bell', 'reed', 'pluck', 'sub'];
+let timbre = 0;
+
 function engine() {
   if (ac) return; const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; ac = new AC();
   master = ac.createGain(); master.gain.value = .0001;
-  const comp = ac.createDynamicsCompressor(); master.connect(comp).connect(ac.destination);
-  wet = ac.createGain(); wet.gain.value = .5; const cv = ac.createConvolver(), L = ac.sampleRate * 3.2, b = ac.createBuffer(2, L, ac.sampleRate);
+  const comp = ac.createDynamicsCompressor(); an = ac.createAnalyser(); an.fftSize = 512; buf = new Uint8Array(an.frequencyBinCount);
+  master.connect(comp).connect(an).connect(ac.destination);
+  wet = ac.createGain(); wet.gain.value = .5;
+  const cvb = ac.createConvolver(), L = ac.sampleRate * 3.2, b = ac.createBuffer(2, L, ac.sampleRate);
   for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < L; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / L, 2.6); }
-  cv.buffer = b; const dl = ac.createDelay(2), fb = ac.createGain(); dl.delayTime.value = .42; fb.gain.value = .42;
-  wet.connect(cv).connect(master); wet.connect(dl); dl.connect(fb).connect(dl); dl.connect(cv);
+  cvb.buffer = b;
+  const dl = ac.createDelay(2), fb = ac.createGain(); dl.delayTime.value = .42; fb.gain.value = .42;
+  wet.connect(cvb).connect(master); wet.connect(dl); dl.connect(fb).connect(dl); dl.connect(cvb);
 }
-let timbre = 0;
+function setSound(v) {
+  on = v; soundBtn.setAttribute('aria-pressed', v ? 'true' : 'false');
+  soundTxt.textContent = v ? 'Sound on' : 'Sound off';
+  try { localStorage.setItem('hn-sound', v ? '1' : '0'); } catch (e) { }
+  if (v) { engine(); if (!ac) return; ac.resume(); master.gain.cancelScheduledValues(ac.currentTime); master.gain.setTargetAtTime(.8, ac.currentTime, .06); }
+  else if (ac) master.gain.setTargetAtTime(.0001, ac.currentTime, .06);
+}
+soundBtn && soundBtn.addEventListener('click', () => setSound(!on));
+
 function voice(i, vel = 1) {
-  if (!ac) return; const t = ac.currentTime, f = scale[i % 8], g = ac.createGain(), o = ac.createOscillator(), m = ac.createOscillator(), mg = ac.createGain(), lp = ac.createBiquadFilter();
-  const dec = [1.6, 3.2, .7, 4.2][timbre]; o.type = timbre === 2 ? 'triangle' : 'sine'; o.frequency.value = f; m.frequency.value = f * [2.01, 1.5, 3.5, .5][timbre];
+  if (!ac) return; const t = ac.currentTime, f = scale[i % 8] * (timbre === 3 ? .5 : timbre === 1 ? 1.5 : 1);
+  const g = ac.createGain(), o = ac.createOscillator(), m = ac.createOscillator(), mg = ac.createGain(), lp = ac.createBiquadFilter();
+  const dec = [1.6, 3.2, .7, 4.2][timbre]; o.type = timbre === 2 ? 'triangle' : 'sine'; o.frequency.value = f;
+  m.frequency.value = f * [2.01, 1.5, 3.5, .5][timbre];
   mg.gain.setValueAtTime(f * [2.2, .8, 3, .6][timbre] * vel, t); mg.gain.exponentialRampToValueAtTime(1, t + dec * .6); m.connect(mg).connect(o.frequency);
   lp.type = 'lowpass'; lp.frequency.setValueAtTime(5200, t); lp.frequency.exponentialRampToValueAtTime(500, t + dec);
   g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.2 * vel, t + (timbre === 3 ? .12 : .008)); g.gain.exponentialRampToValueAtTime(.0001, t + dec);
   o.connect(lp).connect(g); g.connect(master); g.connect(wet); o.start(t); m.start(t); o.stop(t + dec + .1); m.stop(t + dec + .1);
 }
+
 const env = new Float32Array(8); let level = 0, tapCount = 0;
+const padsEl = $('#pads');
+if (padsEl) padsEl.innerHTML = names.map((n, i) => `<button type="button" class="pad" data-i="${i}" aria-label="Pad ${i + 1}, note ${n.replace('b', ' flat')}, key ${keysK[i]}"><b>${keysK[i]}</b><span class="n">${n}</span></button>`).join('');
+const padEls = $$('.pad'), padT = [];
 function hit(i, v = 1) {
   engine(); if (!ac) return;
-  if (!on) { on = true; ac.resume(); master.gain.cancelScheduledValues(ac.currentTime); master.gain.setTargetAtTime(.8, ac.currentTime, .06); }
+  if (!on) setSound(true);
+  else if (master.gain.value < .01) { ac.resume(); master.gain.setTargetAtTime(.8, ac.currentTime, .06); }
   voice(i, v); env[i] = Math.max(env[i], v); level = Math.min(1.4, level + .5 * v);
   lt[(i * 3 + 1) % 10] = 150; lt[(i * 3 + 6) % 10] = 320; kick();
+  const p = padEls[i]; if (p) { p.classList.add('hit'); clearTimeout(padT[i]); padT[i] = setTimeout(() => p.classList.remove('hit'), 140); }
 }
+padEls.forEach((p, i) => {
+  p.addEventListener('pointerdown', e => { if (e.button) return; e.preventDefault(); hit(i); });
+  p.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); hit(i); } });
+});
+addEventListener('keydown', e => {
+  if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.target.closest && e.target.closest('input,textarea,select,[role=listbox],dialog')) return;
+  if (e.key.length !== 1) return;
+  const i = keysK.indexOf(e.key.toUpperCase()); if (i >= 0) hit(i);
+});
+
+/* generator */
+let seed = 7, pat = [], step = -1, timer = 0, running = false, tempo = 72, dens = 5;
+const stepsEl = $('#steps'), runBtn = $('#run'), timbBtn = $('#timb');
+if (stepsEl) stepsEl.innerHTML = '<i></i>'.repeat(16);
+const stepI = stepsEl ? [...stepsEl.children] : [];
+function make() {
+  const r = rng(seed * 977 + 3);
+  const idx = [...Array(16).keys()].map(i => [i, r() - (i % 4 === 0 ? .35 : 0)]).sort((a, b) => a[1] - b[1]).slice(0, dens).map(x => x[0]);
+  let n = Math.floor(r() * 8); pat = Array(16).fill(-1);
+  idx.sort((a, b) => a - b).forEach(i => { n = clamp(n + Math.round((r() - .5) * 5), 0, 7); pat[i] = n; });
+  paint();
+}
+function paint() { stepI.forEach((e, i) => { e.classList.toggle('n', pat[i] >= 0); e.title = pat[i] >= 0 ? names[pat[i]] : 'empty'; }); }
+function tick() {
+  step++; const s = step % 16; stepI.forEach((e, i) => e.classList.toggle('now', i === s));
+  if (pat[s] >= 0) hit(pat[s], s % 4 === 0 ? 1 : .7);
+  timer = setTimeout(tick, 60000 / tempo / 4 * (s % 2 ? .92 : 1.08));
+}
+function start() { clearTimeout(timer); running = true; step = -1; runBtn.setAttribute('aria-pressed', 'true'); runBtn.textContent = 'Let it rest'; if (!on) setSound(true); tick(); }
+function stop() { clearTimeout(timer); running = false; runBtn.setAttribute('aria-pressed', 'false'); runBtn.textContent = 'Let it play itself'; stepI.forEach(e => e.classList.remove('now')); }
+runBtn && runBtn.addEventListener('click', () => running ? stop() : start());
+$('#again') && $('#again').addEventListener('click', () => { seed = (seed * 31 + 17) % 9973; make(); if (!running) start(); });
+$('#timb') && $('#timb').addEventListener('click', () => { timbre = (timbre + 1) % 4; $('#timb').textContent = 'Voice: ' + timbreNames[timbre]; });
+$('#tempo') && $('#tempo').addEventListener('input', e => { tempo = +e.target.value; $('#tempo-o').textContent = tempo; });
+$('#dens') && $('#dens').addEventListener('input', e => { dens = +e.target.value; $('#dens-o').textContent = dens + ' in 16'; make(); });
+$('#space') && $('#space').addEventListener('input', e => { const v = +e.target.value / 100; $('#space-o').textContent = e.target.value; engine(); if (wet) wet.gain.setTargetAtTime(v, ac.currentTime, .05); });
+stepI.forEach((el, i) => el.addEventListener('click', () => { pat[i] = pat[i] >= 0 ? -1 : (i % 8); paint(); }));
+document.addEventListener('visibilitychange', () => { if (document.hidden && running) stop(); });
+make();
+try { if (localStorage.getItem('hn-sound') === '1') { soundBtn.setAttribute('aria-pressed', 'true'); soundTxt.textContent = 'Sound on'; on = true; } } catch (e) { }
 
 /* ---------- scroll ---------- */
 let sC = 0, sR = 0, sE = 0, seen = true, dark = false;
@@ -116,7 +181,7 @@ function boot() {
   cv.addEventListener('webglcontextlost', e => { e.preventDefault(); root.classList.remove('gl'); seen = false; kickFn = null; measure(); });
   const jit = [...Array(8)].map((_, i) => { const r = rng(i * 71 + 9); return [r() * 6.28, r() * 6.28, .5 + r() * .6, r()]; }); const bl = new Float32Array(32);
   function frame(now) {
-    if (!seen || document.hidden) { run = false; return; } const raw = now - last, dt = Math.min(.05, raw / 1000); last = now;
+    if (!seen || document.hidden) { run = false; return; } const raw = now - last, dt = Math.min(.05, Math.max(0, raw / 1000)); last = now;
     if (raw < 200) { if (raw > 24) slow++; else slow = Math.max(0, slow - .4); if (slow > 24 && q > .55) { q *= .85; slow = 0; size(); } }
     if (!calm) T += dt * (1 + level * .8); intro = Math.min(1, intro + dt * .9); const e0 = 1 - Math.pow(1 - intro, 3);
     const k = calm ? 1 : 1 - Math.exp(-dt * 7); cP += (sC - cP) * k; cR += (sR - cR) * k;
@@ -124,7 +189,7 @@ function boot() {
     if (sE) { cP = 0; cR = 0; }
     level *= Math.exp(-dt * 2.2); let a = level; a = Math.min(1.2, a);
     for (let i = 0; i < 8; i++) env[i] *= Math.exp(-dt * 3.2);
-    /* name weight is pinned in CSS: no per-frame axis animation, so it cannot race on first paint */
+    { const nw = Math.round(800 - 150 * Math.min(1, level)); if (nw !== lastW) { lastW = nw; letters.forEach(el => el.style.setProperty('--w', nw)); } }
     const asp = W / H, port = asp < .86, small = W <= 860; const wx = x => (x / W * 2 - 1) * 2 * asp, wy = y => (1 - y / H * 2) * 2;
     const tp = ss(cP), big = (port ? Math.min(1, asp * 1.5) : 1) * (sE ? .74 : 1), hy = sE ? .32 : port ? .26 : 0;
     const rects = tp > .02 ? cardsEls.map(p => p.getBoundingClientRect()) : null;
